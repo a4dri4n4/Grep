@@ -1,0 +1,8 @@
+Ana are mere.
+Ion are pere si mere.
+python e un limbaj de programare
+Python e interpretat
+numar de telefon: 0722123456
+email: test@exemplu.com
+linie fara nimic interesant
+ultima linie, test final
