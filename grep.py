@@ -4,16 +4,13 @@ import os
 
 
 def citeste_argumente():
-    # sys.argv[1:] = tot in afara de numele scriptului
     argumente = sys.argv[1:]
 
     ignore_case = False
     if "-ignoreCase" in argumente:
         ignore_case = True
         argumente.remove("-ignoreCase")
-    # asa merge si daca optiunea e pusa oriunde, ex: grep.py -ignoreCase "test" folder
 
-    # varianta initiala, merge doar daca optiunea e pe ultima pozitie:
     # if sys.argv[-1] == "-ignoreCase":
     #     ignore_case = True
 
@@ -33,7 +30,6 @@ def compileaza_regex(pattern, ignore_case):
             r = re.compile(pattern, re.IGNORECASE)
         else:
             r = re.compile(pattern)
-        # alternativa: r = re.compile(pattern, re.IGNORECASE if ignore_case else 0)
     except re.error as e:
         print("Eroare: expresia regulata nu e valida ->", e)
         sys.exit(2)
@@ -41,9 +37,6 @@ def compileaza_regex(pattern, ignore_case):
 
 
 def cauta_in_fisier(regex, cale):
-    # intoarce cate linii s-au gasit
-    # sau -1 daca nu e fisier text, -2 daca nu avem drept de citire
-    # (nu mai dam sys.exit aici, ca intr-un folder vrem sa mergem mai departe)
     gasite = 0
     try:
         with open(cale, "r", encoding="utf-8") as f:
@@ -52,48 +45,31 @@ def cauta_in_fisier(regex, cale):
                 nr_linie += 1
                 linie = linie.rstrip("\n")
                 if regex.search(linie):
-                    print(cale + ":" + str(nr_linie) + ": " + linie)
-                    # print(f"{cale}:{nr_linie}: {linie}")
+                    # print(cale + ":" + str(nr_linie) + ": " + linie)
+                    print(f"{cale}:{nr_linie}: {linie}")
                     gasite += 1
     except UnicodeDecodeError:
         return -1
     except PermissionError:
         return -2
 
-    # alta idee: sa citim si fisierele care nu sunt utf-8, sarind caracterele ciudate
-    # open(cale, "r", encoding="utf-8", errors="ignore")
-    # dar atunci cauta si prin poze/exe si scoate gunoi pe ecran
-
     return gasite
 
 
 def cauta_in_folder(regex, folder):
     total = 0
-    # os.walk intra singur in toate subfolderele
     for radacina, subfoldere, fisiere in os.walk(folder):
         for nume in fisiere:
+            # cale = radacina + "\\" + nume
             cale = os.path.join(radacina, nume)
-            # cale = radacina + "\\" + nume   # merge doar pe windows
             rez = cauta_in_fisier(regex, cale)
             if rez > 0:
                 total += rez
-            # daca rez e -1 sau -2 sarim fisierul (poza, exe, fisier blocat etc)
-
-    # GRESIT - os.listdir vede doar fisierele din folderul curent, nu si din subfoldere
+    
     # for nume in os.listdir(folder):
     #     cale = os.path.join(folder, nume)
     #     if os.path.isfile(cale):
     #         total += cauta_in_fisier(regex, cale)
-
-    # varianta recursiva "de mana", fara os.walk:
-    # for nume in os.listdir(folder):
-    #     cale = os.path.join(folder, nume)
-    #     if os.path.isdir(cale):
-    #         total += cauta_in_folder(regex, cale)
-    #     else:
-    #         rez = cauta_in_fisier(regex, cale)
-    #         if rez > 0:
-    #             total += rez
 
     return total
 
