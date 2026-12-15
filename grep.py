@@ -24,14 +24,6 @@ def citeste_argumente():
         numara = True
         argumente.remove("-count")
 
-    # alternativa cu un dictionar, ca sa nu tot copiez acelasi if:
-    # optiuni = {"-ignoreCase": False, "-not": False, "-count": False}
-    # for opt in optiuni:
-    #     if opt in argumente:
-    #         optiuni[opt] = True
-    #         argumente.remove(opt)
-
-    # trb sa ramana minim regex + cale
     if len(argumente) < 2:
         print("Utilizare: python grep.py \"regex\" fisier_sau_folder [-ignoreCase] [-not] [-count]")
         sys.exit(1)
@@ -65,10 +57,6 @@ def cauta_in_fisier(regex, cale, invers, numara):
                 potrivire = regex.search(linie) is not None
                 if invers:
                     potrivire = not potrivire
-                # varianta scurta: potrivire = (regex.search(linie) is not None) != invers
-
-                # GRESIT - asa -not nu mai merge, search da None sau Match, nu True/False
-                # if regex.search(linie) == invers:
 
                 if potrivire:
                     gasite += 1
@@ -80,8 +68,6 @@ def cauta_in_fisier(regex, cale, invers, numara):
     except PermissionError:
         return -2
 
-    # la -count afisam doar cate linii sunt, nu liniile
-    # (abia aici, dupa ce am citit tot fisierul, ca sa nu afisam ceva la fisierele binare)
     if numara:
         print(f"{cale}: {gasite}")
 
@@ -125,7 +111,6 @@ def main():
     else:
         nr = cauta_in_folder(regex, cale, invers, numara)
 
-    # la -count se vede deja 0 langa fiecare fisier, nu mai scriem mesajul
     if nr == 0 and not numara:
         print("Nu s-a gasit nicio linie.")
 
